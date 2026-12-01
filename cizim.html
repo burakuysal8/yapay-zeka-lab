@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff6b3d">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YZ Lab">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Çiz, Bilsin!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;800&display=swap">
+<style>
+/* Projeksiyon için tek, aydınlık tema: solda büyük çizim kağıdı, sağda bilgisayarın tahminleri */
+:root{
+  --bg:#fff7e8; --panel:#ffffff; --ink:#1d2b4f; --muted:#6b6a86; --line:#f0dfc0;
+  --brand:#ff6b3d; --brand-dark:#c94a22; --blue:#2f6bff; --good:#17b26a; --warn:#f59e0b;
+  --pen:#1d2b4f;
+  --display:"Baloo 2","Segoe UI","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;overflow:hidden}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--warn);outline-offset:2px}
+[hidden]{display:none!important}
+
+.app{height:100%;display:grid;grid-template-rows:auto 1fr auto;gap:14px;padding-block:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-bottom,0px));padding-left:max(16px,2vw,env(safe-area-inset-left,0px));padding-right:max(16px,2vw,env(safe-area-inset-right,0px))}
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button,.tabs a{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:44px;line-height:1}
+.titles{flex:1;min-width:220px}
+.titles input{border:0;background:transparent;color:var(--ink);width:100%;padding:0 4px;border-radius:8px}
+.titles input:hover{background:#fff}
+#title{font-family:var(--display);font-weight:800;font-size:clamp(26px,3vw,40px);line-height:1.1}
+#subtitle{font-weight:800;font-size:clamp(15px,1.4vw,20px);color:var(--muted)}
+.tabs{display:flex;gap:6px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:4px}
+.tabs a{text-decoration:none;color:var(--muted);font-weight:800;padding:8px 14px;border-radius:12px;font-size:16px}
+.tabs a[aria-current="page"]{background:var(--brand);color:#fff}
+.tools{display:flex;gap:8px}
+.tool{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:8px 14px;font-weight:800;font-size:16px}
+.tool[aria-pressed="false"]{opacity:.55}
+
+main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr);gap:18px;min-height:0}
+.paper{position:relative;background:#fff;border-radius:24px;border:3px solid var(--line);overflow:hidden;min-height:0;box-shadow:0 6px 0 var(--line)}
+#pad{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.paper .ph{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#c9b894;font-family:var(--display);font-size:clamp(26px,3vw,40px);pointer-events:none;gap:6px}
+.paper .ph span{font-size:80px}
+.task{position:absolute;top:14px;left:14px;right:14px;display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:18px;padding:10px 16px;pointer-events:none}
+.task .temo{font-size:42px;line-height:1}
+.task .tword{font-family:var(--display);font-weight:800;font-size:clamp(24px,2.6vw,36px);flex:1;line-height:1.1}
+.task .timer{font-family:var(--display);font-weight:800;font-size:30px;font-variant-numeric:tabular-nums;min-width:2.4ch;text-align:right}
+.timebar{position:absolute;left:0;bottom:0;height:6px;background:var(--warn);border-radius:0 6px 6px 0;transition:width 1s linear}
+.lock{position:absolute;inset:0;background:rgba(255,255,255,.55)}
+
+.side{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.guess{background:var(--panel);border-radius:24px;padding:14px 20px;border:3px solid var(--line);display:grid;gap:10px}
+.guess h2{margin:0;font-family:var(--display);font-size:20px;color:var(--muted);letter-spacing:.02em}
+.main-guess{display:flex;align-items:center;gap:16px;min-height:80px}
+.gemo{font-size:62px;line-height:1;transition:transform .25s}
+.gsay{font-family:var(--display);font-weight:800;font-size:clamp(28px,3.2vw,46px);line-height:1.05}
+.gsay small{display:block;font-size:.5em;color:var(--muted)}
+.guess.win{border-color:var(--good);box-shadow:0 0 0 5px rgba(23,178,106,.25)}
+.guess.win .gemo{transform:scale(1.15) rotate(-6deg)}
+.top3{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:2em minmax(0,1fr) 3.4ch;align-items:center;gap:10px;font-weight:800}
+.row .e{font-size:26px;text-align:center}
+.row .bar{position:relative;height:30px;background:#fbf2e1;border-radius:10px;overflow:hidden}
+.row .bar i{position:absolute;inset:0 auto 0 0;background:#ffd2b8;border-radius:10px;transition:width .25s}
+.row .bar span{position:relative;line-height:30px;padding-left:10px;white-space:nowrap}
+.row b{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.row.target .bar i{background:#b9ecd2}
+
+.eye{background:var(--panel);border-radius:24px;padding:10px 16px;border:3px solid var(--line);display:flex;gap:16px;align-items:center}
+#eye{width:84px;height:84px;image-rendering:pixelated;border-radius:10px;background:#000;flex:none}
+.eye p{margin:0;font-weight:800;color:var(--muted);font-size:16px}
+.eye p b{color:var(--ink);font-family:var(--display);font-size:20px;display:block}
+
+.score{background:var(--panel);border-radius:24px;padding:10px 16px;border:3px solid var(--line)}
+.score p{margin:0 0 4px;font-weight:800;color:var(--muted);font-size:16px}
+#trophies{font-size:30px;line-height:1.3;min-height:40px;word-break:break-all}
+
+footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.big{border:0;border-radius:20px;padding:14px 28px;background:var(--brand);color:#fff;font-family:var(--display);font-weight:800;font-size:28px;box-shadow:0 6px 0 var(--brand-dark)}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--brand-dark)}
+.big.pulse{animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.ghost{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:16px;padding:12px 18px;font-weight:800;font-size:18px}
+.seg{display:flex;background:#fff;border:2px solid var(--line);border-radius:16px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:12px;padding:8px 14px;font-weight:800;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.status{flex:1;min-width:200px;font-weight:800;color:var(--muted)}
+
+.overlay{position:fixed;inset:0;background:rgba(29,43,79,.86);display:grid;place-content:center;text-align:center;color:#fff;z-index:20;padding:24px}
+.dialog{background:var(--panel);color:var(--ink);border-radius:24px;padding:28px;max-width:640px;text-align:left}
+.dialog h2{font-family:var(--display);font-size:32px;margin-top:0}
+.dialog ul{padding-left:20px;line-height:1.6}
+.dialog kbd{background:#fbf2e1;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-weight:800}
+.dialog .rowb{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg);z-index:40;gap:12px;font-family:var(--display);font-size:30px}
+.spinner{width:64px;height:64px;border-radius:50%;border:8px solid var(--line);border-top-color:var(--brand);margin:0 auto;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.confetti{position:fixed;top:-20px;font-size:34px;z-index:25;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+
+@media (max-width:900px), (max-height:620px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100%}
+  main{grid-template-columns:minmax(0,1fr)}
+  .side{overflow:visible}
+  header{gap:10px;flex-wrap:wrap}
+  .titles{min-width:0}
+  html{scroll-padding-bottom:110px}
+  .logo{font-size:34px}
+  #subtitle{display:none}
+  .tabs{order:3;width:100%}
+  .tabs a{flex:1;text-align:center}
+  footer{position:sticky;bottom:0;z-index:5;background:var(--bg);margin-inline:-16px;padding:10px 16px max(10px,env(safe-area-inset-bottom,0px));box-shadow:0 -6px 16px rgba(0,0,0,.06)}
+  .status{display:none}
+  .paper{aspect-ratio:1;max-height:72vh;width:100%;margin-inline:auto}
+  .main-guess{min-height:0}
+  .gemo{font-size:48px}
+  .big{font-size:22px;padding:12px 18px}
+  .ghost{padding:10px 12px;font-size:16px}
+  .seg button{padding:8px 10px}
+  footer{gap:8px}
+}
+@media (max-width:560px){
+  #title{font-size:22px}
+  .logo{font-size:28px}
+  .tool{padding:6px 10px}
+  .lbl{display:none}
+  .guess h2{display:none}
+  .big{font-size:20px;padding:10px 14px}
+  .seg button{padding:6px 8px;font-size:16px}
+  #undoBtn{display:none}
+  .ghost{padding:10px 12px}
+}
+@media (max-height:500px){ footer{position:static;box-shadow:none} html{scroll-padding-bottom:0} }
+@media (hover:none){ kbd{display:none} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading"><div class="spinner"></div><div id="loadMsg">Bilgisayarın beyni yükleniyor…</div></div>
+
+<div class="app">
+  <header>
+    <div class="logo" aria-hidden="true">🎨</div>
+    <div class="titles">
+      <input id="title" value="Çiz, Bilsin!" aria-label="Başlık" spellcheck="false">
+      <input id="subtitle" value="Sen çiz, bilgisayar ne çizdiğini tahmin etsin!" aria-label="Alt başlık" spellcheck="false">
+    </div>
+    <nav class="tabs" aria-label="Oyunlar">
+      <a href="index.html">📷 Göster, Öğret</a>
+      <a href="cizim.html" aria-current="page">✏️ Çiz, Bilsin</a>
+    </nav>
+    <div class="tools">
+      <button class="tool" id="soundBtn" aria-pressed="true" title="Ses (S)">🔊 Ses</button>
+      <button class="tool" id="fsBtn" title="Tam ekran (F)">⛶</button>
+      <button class="tool" id="helpBtn" title="Yardım (H)">?</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="paper" id="paper">
+      <canvas id="pad" aria-label="Çizim alanı"></canvas>
+      <div class="ph" id="ph"><span>✏️</span>Buraya çiz!</div>
+      <div class="task" id="task" hidden>
+        <div class="temo" id="temo">🐱</div>
+        <div class="tword" id="tword">Bir kedi çiz!</div>
+        <div class="timer" id="timer">40</div>
+        <div class="timebar" id="timebar"></div>
+      </div>
+      <div class="lock" id="lock" hidden></div>
+    </section>
+
+    <aside class="side">
+      <div class="guess" id="guess">
+        <h2>BİLGİSAYAR NE GÖRÜYOR?</h2>
+        <div class="main-guess">
+          <div class="gemo" id="gemo">👀</div>
+          <div class="gsay" id="gsay">Hadi, bir şey çiz!</div>
+        </div>
+        <div class="top3" id="top3"></div>
+      </div>
+      <div class="eye">
+        <canvas id="eye" width="28" height="28"></canvas>
+        <p><b>Bilgisayarın gözü</b>Bilgisayar senin resmini böyle küçücük görüyor: sadece 28 × 28 kare!</p>
+      </div>
+      <div class="score">
+        <p>Bugün bildiğim resimler</p>
+        <div id="trophies"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <button class="big" id="newTask">🎯 Yeni<span class="lbl"> görev</span></button>
+    <div class="seg" role="group" aria-label="Oyun modu">
+      <button id="modeTask" aria-pressed="true">Görev</button>
+      <button id="modeFree" aria-pressed="false">Serbest<span class="lbl"> çizim</span></button>
+    </div>
+    <button class="ghost" id="undoBtn" aria-label="Geri al">↶<span class="lbl"> Geri al</span></button>
+    <button class="ghost" id="clearBtn" aria-label="Temizle">🧽<span class="lbl"> Temizle</span></button>
+    <div class="status" id="status"></div>
+  </footer>
+</div>
+
+<div class="overlay" id="help" hidden>
+  <div class="dialog" role="dialog" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">Nasıl oynanır?</h2>
+    <ul>
+      <li><b>Görev modu:</b> “Yeni görev”e basın. Bilgisayar ne çizileceğini söyler, çocuğun 40 saniyesi var. Bilgisayar resmi tanıyınca kutlama yapar.</li>
+      <li><b>Serbest çizim:</b> Çocuk aklına geleni çizer, bilgisayar her çizgiden sonra tahmin eder.</li>
+      <li>Bilgisayar dünyadaki milyonlarca çocuğun çizimine bakarak 345 farklı şeyi tanımayı öğrendi.</li>
+      <li>Fare, dokunmatik ekran veya tablet kalemiyle çizilebilir.</li>
+    </ul>
+    <p><b>Kısayollar:</b> <kbd>N</kbd> yeni görev · <kbd>Del</kbd> temizle · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>M</kbd> mod · <kbd>S</kbd> ses · <kbd>F</kbd> tam ekran</p>
+    <p id="voiceInfo" style="color:var(--muted)"></p>
+    <div class="rowb"><button class="ghost" id="testVoice">🔊 Sesi dene</button><button class="big" style="font-size:22px;padding:10px 24px" id="helpClose">Tamam</button></div>
+  </div>
+</div>
+
+<script src="lib/tf.min.js"></script>
+<script src="lib/doodle-data.js"></script>
+<script src="lib/doodle-tr.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const TASK_SECONDS = 40;
+const store = { get(k){ try{ return JSON.parse(localStorage.getItem('yzciz:'+k)); }catch(e){ return null; } },
+                set(k,v){ try{ localStorage.setItem('yzciz:'+k, JSON.stringify(v)); }catch(e){} } };
+const NAMES = DOODLE_DATA.classNames;
+const tr = k => DOODLE_TR[k] || k.replace(/_/g,' ');
+const emo = k => DOODLE_EMOJI[k] || '🤖';
+const PREP = window.__PREP || { pad: 0.08, lw: 16 };
+
+/* Türkçe soru eki: kedi mi, güneş mi, top mu, gözlük mü */
+function mi(word){
+  const v = (word.toLocaleLowerCase('tr').match(/[aeıioöuü](?=[^aeıioöuü]*$)/) || ['e'])[0];
+  return word + ' ' + ({a:'mı',ı:'mı',e:'mi',i:'mi',o:'mu',u:'mu',ö:'mü',ü:'mü'})[v] + '?';
+}
+
+for (const id of ['title','subtitle']) {
+  const el = $('#'+id), saved = store.get(id);
+  if (saved) el.value = saved;
+  el.addEventListener('input', () => store.set(id, el.value));
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); });
+}
+
+/* ---------- ses ---------- */
+let soundOn = store.get('sound') !== false, actx = null, trVoice = null;
+function beep(freq=660, dur=0.06, type='sine', vol=0.08, when=0){
+  if (!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+const fanfare = () => [523,659,784,1047].forEach((f,i)=>beep(f,0.22,'triangle',0.12,i*0.13));
+const sadTrombone = () => [392,370,349,330].forEach((f,i)=>beep(f,0.3,'sawtooth',0.05,i*0.3));
+function pickVoice(){
+  const vs = speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang));
+  trVoice = vs.find(v => /natural|online/i.test(v.name)) || vs.find(v => /google/i.test(v.name)) || vs[0] || null;
+  $('#voiceInfo').textContent = trVoice ? 'Konuşan ses: ' + trVoice.name
+    : 'Bu tarayıcıda Türkçe ses bulunamadı. Microsoft Edge ile açarsanız Türkçe ses genelde hazır gelir.';
+}
+if ('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+let lastSpeakAt = 0;
+function speak(text, force){
+  if (!soundOn || !('speechSynthesis' in window)) return;
+  const now = performance.now();
+  if (!force && now - lastSpeakAt < 1200) return;
+  lastSpeakAt = now;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'tr-TR'; if (trVoice) u.voice = trVoice; u.rate = 0.95; u.pitch = 1.25;
+  speechSynthesis.speak(u);
+}
+function setSound(on){ soundOn = on; store.set('sound', on); $('#soundBtn').setAttribute('aria-pressed', on); $('#soundBtn').innerHTML = (on ? '🔊' : '🔇') + '<span class="lbl"> Ses</span>'; if (!on && 'speechSynthesis' in window) speechSynthesis.cancel(); }
+setSound(soundOn);
+$('#soundBtn').addEventListener('click', () => setSound(!soundOn));
+
+/* ---------- çizim ---------- */
+const pad = $('#pad'), ctx = pad.getContext('2d');
+let strokes = [], cur = null, dpr = 1;
+function resize(){
+  dpr = window.devicePixelRatio || 1;
+  const r = pad.getBoundingClientRect();
+  pad.width = Math.round(r.width * dpr); pad.height = Math.round(r.height * dpr);
+  redraw();
+}
+function penWidth(){ return Math.max(6, Math.min(pad.width, pad.height) / dpr / 55); }
+function redraw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,pad.width,pad.height);
+  ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--pen'); ctx.lineWidth = penWidth();
+  for (const s of strokes) drawStroke(s);
+  $('#ph').hidden = strokes.length > 0 || !!cur;
+}
+function drawStroke(s){
+  ctx.beginPath(); ctx.moveTo(s[0][0], s[0][1]);
+  if (s.length === 1) ctx.lineTo(s[0][0]+0.1, s[0][1]);
+  for (let i = 1; i < s.length; i++) ctx.lineTo(s[i][0], s[i][1]);
+  ctx.stroke();
+}
+const pos = e => { const r = pad.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+pad.addEventListener('pointerdown', e => {
+  if (locked) return;
+  try{ pad.setPointerCapture(e.pointerId); }catch(_){}
+  cur = [pos(e)]; strokes.push(cur); $('#ph').hidden = true; redraw();
+});
+pad.addEventListener('pointermove', e => {
+  if (!cur) return;
+  const p = pos(e), l = cur[cur.length-1];
+  if (Math.hypot(p[0]-l[0], p[1]-l[1]) < 2) return;
+  cur.push(p);
+  ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+  const now = performance.now();
+  if (now - lastLive > 300){ lastLive = now; predict(false); }
+});
+const endStroke = () => { if (!cur) return; cur = null; predict(true); };
+pad.addEventListener('pointerup', endStroke);
+pad.addEventListener('pointercancel', endStroke);
+let lastLive = 0;
+new ResizeObserver(resize).observe(pad);
+
+$('#undoBtn').addEventListener('click', undo);
+$('#clearBtn').addEventListener('click', () => clearPad(true));
+function undo(){ if (locked || !strokes.length) return; strokes.pop(); redraw(); if (strokes.length) predict(false); else resetGuess(); }
+function clearPad(say){ if (locked && say) return; strokes = []; cur = null; redraw(); resetGuess(); lastSaid = null; }
+
+/* ---------- model ---------- */
+let model = null;
+async function init(){
+  try{
+    await tf.ready();
+    const bin = atob(window.DOODLE_WEIGHTS_B64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    model = await tf.loadLayersModel(tf.io.fromMemory({
+      modelTopology: DOODLE_DATA.modelTopology, weightSpecs: DOODLE_DATA.weightSpecs, weightData: bytes.buffer }));
+    tf.tidy(() => model.predict(tf.zeros([1,28,28,1])));
+    $('#loading').hidden = true;
+    setMode(store.get('mode') || 'task');
+  }catch(e){
+    console.error(e);
+    $('#loadMsg').innerHTML = '😵 Bilgisayarın beyni yüklenemedi.<br><small style="font-size:18px">lib klasörünün cizim.html ile aynı yerde durduğundan emin olun. Hata: ' + e.message + '</small>';
+    $('.spinner').hidden = true;
+  }
+}
+
+/* Çizimi Quick, Draw! verisine benzer şekilde 28x28'e indir: çizimin kutusuna sığdır, ortala, siyah zemin beyaz çizgi */
+const big = document.createElement('canvas'); big.width = big.height = 256;
+const mid1 = document.createElement('canvas'); mid1.width = mid1.height = 112;
+const mid2 = document.createElement('canvas'); mid2.width = mid2.height = 56;
+const eye = $('#eye'), ectx = eye.getContext('2d', { willReadFrequently:true });
+function toInput(){
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for (const s of strokes) for (const [x,y] of s){ x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x); y1=Math.max(y1,y); }
+  const w = Math.max(x1-x0, 1), h = Math.max(y1-y0, 1), size = Math.max(w, h);
+  const inner = 256 * (1 - 2*PREP.pad), k = inner / size;
+  const ox = (256 - w*k)/2 - x0*k, oy = (256 - h*k)/2 - y0*k;
+  const b = big.getContext('2d');
+  b.setTransform(1,0,0,1,0,0); b.fillStyle = '#000'; b.fillRect(0,0,256,256);
+  b.strokeStyle = '#fff'; b.lineWidth = PREP.lw; b.lineCap = b.lineJoin = 'round';
+  for (const s of strokes){
+    b.beginPath(); b.moveTo(s[0][0]*k+ox, s[0][1]*k+oy);
+    if (s.length === 1) b.lineTo(s[0][0]*k+ox+0.5, s[0][1]*k+oy);
+    for (let i = 1; i < s.length; i++) b.lineTo(s[i][0]*k+ox, s[i][1]*k+oy);
+    b.stroke();
+  }
+  for (const [src, dst] of [[big, mid1],[mid1, mid2],[mid2, eye]]){
+    const c = dst.getContext('2d'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    c.clearRect(0,0,dst.width,dst.height); c.drawImage(src, 0, 0, dst.width, dst.height);
+  }
+  const px = ectx.getImageData(0,0,28,28).data, arr = new Float32Array(784);
+  for (let i = 0; i < 784; i++) arr[i] = px[i*4] / 255;
+  return arr;
+}
+
+let lastSaid = null;
+function predict(final){
+  if (!model || !strokes.length) return;
+  const input = toInput();
+  const probs = tf.tidy(() => model.predict(tf.tensor4d(input, [1,28,28,1])).dataSync());
+  const idx = Array.from(probs.keys()).sort((a,b) => probs[b]-probs[a]).slice(0,5);
+  const top = idx.map(i => ({ key:NAMES[i], p:probs[i] }));
+  window.__lastTop = top;
+  show(top, final);
+}
+
+function show(top, final){
+  const best = top[0];
+  const box = $('#top3'); box.innerHTML = '';
+  for (const t of top.slice(0,3)){
+    const pc = Math.round(t.p*100);
+    const row = document.createElement('div'); row.className = 'row' + (task && t.key === task ? ' target' : '');
+    row.innerHTML = `<div class="e">${emo(t.key)}</div><div class="bar"><i style="width:${Math.max(pc,2)}%"></i><span></span></div><b>${pc}%</b>`;
+    row.querySelector('span').textContent = tr(t.key);
+    box.appendChild(row);
+  }
+  if (locked) return;
+  if (mode === 'task' && task){
+    const hit = top.slice(0,3).find(t => t.key === task);
+    if (hit && (hit === best ? hit.p > 0.2 : hit.p > 0.25)) return win();
+  }
+  if (best.p >= 0.45){
+    $('#gemo').textContent = emo(best.key);
+    $('#gsay').innerHTML = '<small>Bence bu bir…</small>' + esc(cap(tr(best.key))) + '!';
+    if (final && best.key !== lastSaid){ lastSaid = best.key; speak(`Bence bu bir ${tr(best.key)}!`); }
+  } else if (best.p >= 0.12){
+    $('#gemo').textContent = '🤔';
+    $('#gsay').innerHTML = '<small>Hmm…</small>' + esc(cap(mi(tr(best.key))));
+    if (final && best.key !== lastSaid){ lastSaid = best.key; speak(mi(tr(best.key))); }
+  } else {
+    $('#gemo').textContent = '🤔';
+    $('#gsay').innerHTML = '<small>Hmm…</small>Bilemedim, devam et!';
+  }
+}
+const cap = s => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function resetGuess(){
+  $('#top3').innerHTML = ''; $('#guess').classList.remove('win');
+  $('#gemo').textContent = '👀'; $('#gsay').textContent = mode === 'task' && task ? 'Çizmeye başla!' : 'Hadi, bir şey çiz!';
+  ectx.fillStyle = '#000'; ectx.fillRect(0,0,28,28);
+}
+
+/* ---------- görev modu ---------- */
+let mode = 'task', task = null, timerId = null, left = 0, locked = false, recent = [];
+let trophies = store.get('trophies') || [];
+function renderTrophies(){ $('#trophies').textContent = trophies.map(emo).join(' ') || '—'; }
+renderTrophies();
+
+function setMode(m){
+  mode = m; store.set('mode', m);
+  $('#modeTask').setAttribute('aria-pressed', m === 'task'); $('#modeFree').setAttribute('aria-pressed', m === 'free');
+  $('#newTask').hidden = m !== 'task';
+  stopTask(); clearPad(); locked = false; $('#lock').hidden = true;
+  $('#status').textContent = m === 'task' ? '“Yeni görev”e basın, bilgisayar ne çizileceğini söylesin.' : 'Aklına ne gelirse çiz. Bilgisayar her çizgiden sonra tahmin edecek.';
+  resetGuess();
+  $('#newTask').classList.toggle('pulse', m === 'task');
+}
+$('#modeTask').addEventListener('click', () => setMode('task'));
+$('#modeFree').addEventListener('click', () => setMode('free'));
+
+function newTask(){
+  if (mode !== 'task') setMode('task');
+  const pool = DOODLE_TASKS.filter(k => !recent.includes(k));
+  task = pool[Math.floor(Math.random()*pool.length)];
+  recent.push(task); if (recent.length > 15) recent.shift();
+  clearPad(); locked = false; $('#lock').hidden = true;
+  $('#task').hidden = false; $('#temo').textContent = emo(task);
+  $('#tword').textContent = `Bir ${tr(task)} çiz!`;
+  $('#newTask').classList.remove('pulse');
+  resetGuess();
+  speak(`Bana bir ${tr(task)} çiz!`, true);
+  left = TASK_SECONDS; tick();
+  clearInterval(timerId); timerId = setInterval(tick, 1000);
+  $('#status').textContent = 'Çiz bakalım! Bilgisayar tanıyınca kutlama yapacak.';
+}
+function tick(){
+  $('#timer').textContent = left;
+  $('#timebar').style.width = (left / TASK_SECONDS * 100) + '%';
+  if (left <= 5 && left > 0) beep(880, 0.05, 'square', 0.05);
+  if (left <= 0) return timeUp();
+  left--;
+}
+function stopTask(){ clearInterval(timerId); timerId = null; task = null; $('#task').hidden = true; }
+function win(){
+  clearInterval(timerId); locked = true; $('#lock').hidden = false;
+  $('#guess').classList.add('win');
+  $('#gemo').textContent = emo(task);
+  $('#gsay').innerHTML = '<small>Buldum! Bu bir…</small>' + esc(cap(tr(task))) + '!';
+  $('#tword').textContent = `Bravo! ${cap(tr(task))} çizdin!`;
+  fanfare(); confetti(emo(task)); speak(`Buldum! Bu bir ${tr(task)}!`, true);
+  trophies.push(task); store.set('trophies', trophies); renderTrophies();
+  $('#newTask').classList.add('pulse');
+  $('#status').textContent = 'Harika! Sıradaki arkadaş için “Yeni görev”e basın.';
+}
+function timeUp(){
+  clearInterval(timerId); locked = true; $('#lock').hidden = false;
+  $('#timer').textContent = '0';
+  sadTrombone();
+  $('#gemo').textContent = '😅';
+  $('#gsay').innerHTML = '<small>Bulamadım…</small>Çok zordu!';
+  speak(`Bulamadım! ${tr(task)} çok zordu. Bir daha deneyelim mi?`, true);
+  $('#newTask').classList.add('pulse');
+  $('#status').textContent = 'Süre bitti. Yeni bir görevle tekrar deneyin!';
+}
+$('#newTask').addEventListener('click', newTask);
+
+function confetti(extra){
+  const set = ['🎉','⭐','🎈','✨', extra, extra];
+  for (let i = 0; i < 40; i++){
+    const s = document.createElement('div'); s.className = 'confetti';
+    s.textContent = set[i % set.length];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.animationDuration = (1.6 + Math.random()*1.6) + 's';
+    s.style.animationDelay = (Math.random()*0.5) + 's';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 4000);
+  }
+}
+
+/* ---------- yardım, tam ekran, klavye ---------- */
+function toggleHelp(){ const h = $('#help'); h.hidden = !h.hidden; }
+$('#helpBtn').addEventListener('click', toggleHelp);
+$('#helpClose').addEventListener('click', toggleHelp);
+$('#testVoice').addEventListener('click', () => { const was = soundOn; soundOn = true; speak('Merhaba çocuklar! Hadi bana bir resim çizin!', true); soundOn = was; });
+if (!document.fullscreenEnabled) $('#fsBtn').hidden = true;
+function toggleFs(){ (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); }
+$('#fsBtn').addEventListener('click', toggleFs);
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input')) return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z'){ e.preventDefault(); undo(); }
+  else if (k === 'n'){ newTask(); }
+  else if (k === 'delete' || k === 'backspace'){ e.preventDefault(); clearPad(true); }
+  else if (k === 'm'){ setMode(mode === 'task' ? 'free' : 'task'); }
+  else if (k === 's'){ setSound(!soundOn); }
+  else if (k === 'f'){ toggleFs(); }
+  else if (k === 'h' || k === '?'){ toggleHelp(); }
+  else if (k === 'escape'){ $('#help').hidden = true; }
+});
+
+/* test kancası */
+window.__drawStrokes = (ss) => { strokes = ss.map(s => s.map(p => [p[0], p[1]])); redraw(); predict(true); return window.__lastTop; };
+
+init();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
