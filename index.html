@@ -93,6 +93,7 @@ video,#overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover
 .pill{border:0;border-radius:12px;padding:8px 12px;background:var(--gold);color:var(--ink);font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 0 #c98f00}
 .pill.ghosty{background:#fff;box-shadow:0 3px 0 #ead9a3}
 .privacy{grid-column:1/-1;margin:0;font-size:13px;color:var(--gold-ink);font-weight:700}
+.sh{display:none}
 
 /* Nesne karoları */
 .objs-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 4px}
@@ -162,6 +163,19 @@ footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
   .learn{flex:1;font-size:24px;padding:12px 20px}
 }
 @media (max-width:560px){
+  .answer{padding:8px 12px;gap:10px;border-width:2px;border-radius:16px}
+  .answer .face{font-size:30px}
+  .answer .face img{width:40px;height:40px;border-width:3px}
+  .answer .say{font-size:20px}
+  .answer .hint{display:none}
+  .sh{display:inline}
+  .star{gap:10px;padding:10px;border-radius:18px}
+  .avatar{width:60px;height:60px;font-size:30px}
+  #starName{font-size:22px}
+  .star-meta{font-size:13px}
+  .star-actions{margin-top:4px;flex-wrap:nowrap}
+  .pill{padding:7px 12px;font-size:15px}
+  .privacy{font-size:12px}
   #title{font-size:22px}
   .logo{font-size:28px}
   .tool{padding:6px 10px}
@@ -171,7 +185,6 @@ footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
   .tile .emo{width:36px;height:36px;font-size:22px}
   .tile .name{font-size:16px;padding:0 2px}
   .tile .del{padding:2px 4px}
-  .avatar{width:72px;height:72px}
   .star-banner{font-size:20px;padding:6px 16px 6px 6px}
   .star-banner img{width:44px;height:44px}
 }
@@ -227,8 +240,8 @@ footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
           <input id="starName" placeholder="Adını yaz" maxlength="20" spellcheck="false" aria-label="Bugünün yıldızının adı">
           <div class="star-meta" id="starMeta">Henüz fotoğraf yok</div>
           <div class="star-actions">
-            <label class="pill">📁 Fotoğraf yükle<input type="file" id="starFile" class="vh" accept="image/*" multiple></label>
-            <button class="pill" id="starCam">📸 Kameradan</button>
+            <label class="pill">📁 <span class="lbl">Fotoğraf yükle</span><span class="sh">Yükle</span><input type="file" id="starFile" class="vh" accept="image/*" multiple></label>
+            <button class="pill" id="starCam">📸 <span class="lbl">Kameradan çek</span><span class="sh">Çek</span></button>
             <button class="pill ghosty" id="starClear" title="Fotoğrafları sil" aria-label="Fotoğrafları sil" hidden>🗑</button>
           </div>
         </div>
@@ -257,8 +270,8 @@ footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
   <div class="dialog" role="dialog" aria-labelledby="helpTitle">
     <h2 id="helpTitle">Nasıl oynanır?</h2>
     <ul>
-      <li><b>Bugünün yıldızı:</b> Önceden birkaç fotoğraf yükleyin ya da “Kameradan” ile çekin. Yıldız kameraya bakınca bilgisayar onu tanır ve sesli olarak söyler. Fotoğraflar bu cihazda kalır, sayfa yeniden açılınca kendiliğinden gelir.</li>
-      <li><b>Nesneler:</b> “+ Nesne ekle” deyin, adını yazın. “📸 Göster”e bir kez dokununca bilgisayar 5 fotoğraf çeker; bu sırada nesneyi kameraya tutun.</li>
+      <li><b>Bugünün yıldızı:</b> Önceden birkaç fotoğraf yükleyin ya da “Kameradan çek” ile birkaç kare çekin (her dokunuş 1 kare). Yıldız kameraya bakınca bilgisayar onu tanır ve sesli olarak söyler. Fotoğraflar bu cihazda kalır, sayfa yeniden açılınca kendiliğinden gelir.</li>
+      <li><b>Nesneler:</b> “+ Nesne ekle” deyin, adını yazın. Nesneyi kameraya tutup “📸 Çek”e dokunun; her dokunuş 1 fotoğraf. Nesneyi her seferinde biraz çevirin. 5 fotoğraf olunca nesne hazır.</li>
       <li>En az iki nesne hazır olunca <b>🧠 Öğren!</b> düğmesine basın. Yıldızı tanımak için “Öğren!” gerekmez.</li>
       <li>Kartların adına ve emojisine dokunarak değiştirebilirsiniz.</li>
     </ul>
@@ -426,17 +439,17 @@ $('#starFile').addEventListener('change', async e => {
 $('#starCam').addEventListener('click', async () => {
   if (busy) return;
   if (!facesReady || !camReady()) return toast('Kamera henüz hazır değil.');
-  busy = 'star'; let got = 0;
+  busy = 'star'; let got = false;
   showBadge('⭐ Kameraya bak!', 'var(--gold)');
-  for (let tries = 0; tries < 15 && got < SHOTS; tries++){
-    await sleep(250);
+  for (let tries = 0; tries < 6 && !got; tries++){           // tek kare: yüz bulunana kadar ~1,5 sn dener
     try{
       const r = await largestFace(video, 416);
-      if (r){ addStarFace(r, video); got++; flash(); shutter(); showBadge(`⭐ ${got} / ${SHOTS}`, 'var(--gold)'); }
+      if (r){ addStarFace(r, video); got = true; flash(); shutter(); }
     }catch(err){ console.warn(err); }
+    if (!got) await sleep(250);
   }
   hideBadge(); busy = null; saveStar(); renderStar();
-  toast(got ? `${got} kare çektim ✓` : 'Yüz göremedim. Kameraya biraz daha yaklaşsın.');
+  toast(got ? `Çektim ✓ Toplam ${star.desc.length} fotoğraf. Farklı açılardan birkaç tane daha çekebilirsiniz.` : 'Yüz göremedim. Kameraya biraz daha yaklaşsın.');
   if (got) sparkle();
 });
 
@@ -456,7 +469,7 @@ function renderObjects(){
       <input class="name" id="name${i}" aria-label="Nesnenin adı" spellcheck="false" maxlength="20">
       <button class="del" title="Sil" aria-label="Nesneyi sil">✕</button>
       <div class="dots">${'<i></i>'.repeat(SHOTS)}</div>
-      <button class="teach">📸 Göster${i < 9 ? ` <kbd>${i+1}</kbd>` : ''}</button>
+      <button class="teach"><span class="tl">📸 Çek</span>${i < 9 ? ` <kbd>${i+1}</kbd>` : ''}</button>
       <div class="conf" ${trained ? '' : 'hidden'}><div class="track"><div class="fill"></div></div><b>0%</b></div>`;
     const name = t.querySelector('.name');
     name.value = o.name;
@@ -492,6 +505,7 @@ function updateDots(){
     if (!objects[i]) return;
     const n = objects[i].samples.length;
     t.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k < n));
+    t.querySelector('.teach .tl').textContent = n >= SHOTS ? '🔄 Yeniden çek' : `📸 Çek ${n}/${SHOTS}`;
   });
   const ready = objects.length >= 2 && objects.every(o => o.samples.length >= SHOTS);
   $('#learnBtn').classList.toggle('pulse', ready && (!trained || dirty));
@@ -613,24 +627,22 @@ function classify(f){
   return { p: votes.map(v => v / k), best: sims.length ? sims[0][0] : 0 };
 }
 
-/* ---------- nesne öğretme: tek dokunuş = 5 kare ---------- */
-async function teach(i){
+/* ---------- nesne öğretme: her dokunuş 1 fotoğraf, 5 fotoğrafta hazır ---------- */
+let badgeT;
+function teach(i){
   if (busy || !objects[i]) return;
   if (!model || !camReady()) return toast('Kamera henüz hazır değil.');
-  busy = 'obj'; const o = objects[i];
-  const btn = document.querySelectorAll('.tile .teach')[i]; if (btn) btn.classList.add('on');
-  o.samples = []; updateDots();
-  $('#status').textContent = `“${o.name}” fotoğraflanıyor… Nesneyi kameraya tutun, biraz çevirin.`;
-  for (let k = 1; k <= 3; k++){ showBadge(`${o.emoji} ${o.name}: ${4-k}…`, o.color); beep(600, 0.05); await sleep(400); }
-  for (let k = 0; k < SHOTS; k++){
-    o.samples.push(embed()); flash(); shutter(); updateDots();
-    showBadge(`${o.emoji} ${o.name}: ${k+1} / ${SHOTS}`, o.color);
-    await sleep(300);
-  }
-  hideBadge(); if (btn) btn.classList.remove('on');
-  busy = null; markDirty(); saveObjects(); updateDots();
+  const o = objects[i];
+  if (o.samples.length >= SHOTS) o.samples = [];          // "Yeniden çek": baştan başla
+  o.samples.push(embed()); flash(); shutter();
+  const n = o.samples.length;
+  showBadge(`${o.emoji} ${o.name}: ${n} / ${SHOTS}`, o.color);
+  clearTimeout(badgeT); badgeT = setTimeout(hideBadge, 1200);
+  markDirty(); saveObjects(); updateDots();
+  if (n === SHOTS) beep(1047, 0.12, 'triangle', 0.08);
   const missing = objects.filter(x => x.samples.length < SHOTS);
-  $('#status').textContent = missing.length ? `Sırada: ${missing.map(x => x.emoji + ' ' + x.name).join(', ')}`
+  $('#status').textContent = n < SHOTS ? `“${o.name}”: ${n}/${SHOTS}. Nesneyi biraz çevirip tekrar çekin.`
+    : missing.length ? `“${o.name}” hazır ✓ Sırada: ${missing.map(x => x.emoji + ' ' + x.name).join(', ')}`
     : objects.length < 2 ? 'Bir nesne daha ekleyin, bilgisayar en az iki şeyi karşılaştırmalı.' : 'Hepsi hazır! Şimdi “Öğren!” düğmesine basın.';
 }
 function markDirty(){
@@ -796,7 +808,7 @@ $('#confYes').addEventListener('click', () => { $('#confirm').hidden = true; con
 $('#resetBtn').addEventListener('click', () => askConfirm('Nesneler sıfırlansın mı?', 'Nesnelerin fotoğrafları silinir, adları kalır. Bugünün yıldızı silinmez.', () => {
   objects.forEach(o => o.samples = []); trained = false; dirty = false; probs = [];
   saveObjects(); renderObjects(); idleAnswer();
-  $('#status').textContent = 'Nesnelerin “📸 Göster” düğmesine dokunup kameraya tutun.';
+  $('#status').textContent = 'Nesneyi kameraya tutup “📸 Çek”e dokunun, her nesne için 5 fotoğraf.';
 }));
 function toggleHelp(){ const h = $('#help'); h.hidden = !h.hidden; }
 $('#helpBtn').addEventListener('click', toggleHelp);
