@@ -1,8 +1,8 @@
 // Uygulamanın internetsiz çalışması için tüm dosyaları cihaza kaydeder.
 // Dosyalarda değişiklik yapınca VERSION'u artırın; cihazlar yeni sürümü indirir.
-const VERSION = 'yzlab-v4';
+const VERSION = 'yzlab-v5';
 const ASSETS = [
-  './', 'index.html', 'cizim.html', 'manifest.webmanifest',
+  './', 'index.html', 'kamera.html', 'cizim.html', 'manifest.webmanifest',
   'lib/tf.min.js', 'lib/face-api.js', 'lib/face-models.js', 'lib/model-data.js', 'lib/doodle-data.js', 'lib/doodle-tr.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'
 ];

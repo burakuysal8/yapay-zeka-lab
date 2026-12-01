@@ -46,6 +46,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .tabs a[aria-current="page"]{background:var(--brand);color:#fff}
 .tools{display:flex;gap:8px}
 .tool{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:8px 14px;font-weight:800;font-size:16px}
+a.tool{text-decoration:none;display:inline-flex;align-items:center}
 .tool[aria-pressed="false"]{opacity:.55}
 
 main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr);gap:18px;min-height:0}
@@ -159,10 +160,11 @@ footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
       <input id="subtitle" value="Sen çiz, bilgisayar ne çizdiğini tahmin etsin!" aria-label="Alt başlık" spellcheck="false">
     </div>
     <nav class="tabs" aria-label="Oyunlar">
-      <a href="index.html">📷 Göster, Öğret</a>
+      <a href="kamera.html">📷 Göster, Öğret</a>
       <a href="cizim.html" aria-current="page">✏️ Çiz, Bilsin</a>
     </nav>
     <div class="tools">
+      <a class="tool" href="index.html" title="Ana menü" aria-label="Ana menü">🏠</a>
       <button class="tool" id="soundBtn" aria-pressed="true" title="Ses (S)">🔊 Ses</button>
       <button class="tool" id="fsBtn" title="Tam ekran (F)">⛶</button>
       <button class="tool" id="helpBtn" title="Yardım (H)">?</button>

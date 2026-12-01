@@ -15,835 +15,92 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;800&display=swap">
 <style>
-/* Projeksiyon için tek, aydınlık tema: solda büyük kamera, sağda üstte "Bugünün Yıldızı", altında sıkışık nesne karoları */
+/* Başlangıç menüsü: iki büyük oyun kartı; her kart kendi oyununun rengini taşır (kamera mavi, çizim turuncu) */
 :root{
   --bg:#eef6ff; --panel:#ffffff; --ink:#1d2b4f; --muted:#5b6a8f; --line:#d4e2f7;
-  --brand:#2f6bff; --brand-ink:#ffffff; --good:#17b26a; --warn:#f59e0b; --bad:#e5484d;
-  --gold:#f5b301; --gold-soft:#fff4cc; --gold-ink:#7a5600;
+  --cam:#2f6bff; --cam-dark:#1d47b8; --cam-soft:#e3ecff;
+  --draw:#ff6b3d; --draw-dark:#c94a22; --draw-soft:#fff0e6;
   --display:"Baloo 2","Segoe UI","Trebuchet MS",system-ui,sans-serif;
   --body:"Nunito","Segoe UI",system-ui,sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;overflow:hidden}
-button,.pill{font:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,.pill:focus-within{outline:4px solid var(--warn);outline-offset:2px}
-[hidden]{display:none!important}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-
-.app{height:100%;display:grid;grid-template-rows:auto 1fr auto;gap:14px;padding-block:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-bottom,0px));padding-left:max(16px,2vw,env(safe-area-inset-left,0px));padding-right:max(16px,2vw,env(safe-area-inset-right,0px))}
-html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
-button,.tabs a,.pill{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;-webkit-tap-highlight-color:transparent}
+.wrap{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;gap:24px;max-width:1180px;margin:0 auto;
+  padding-block:max(24px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,3vw,env(safe-area-inset-left,0px));padding-right:max(16px,3vw,env(safe-area-inset-right,0px))}
 header{display:flex;align-items:center;gap:16px}
-.logo{font-size:44px;line-height:1}
-.titles{flex:1;min-width:0}
-.titles input{border:0;background:transparent;color:var(--ink);width:100%;padding:0 4px;border-radius:8px}
-.titles input:hover{background:#fff}
-#title{font-family:var(--display);font-weight:800;font-size:clamp(26px,3vw,40px);line-height:1.1}
-#subtitle{font-weight:800;font-size:clamp(15px,1.4vw,20px);color:var(--muted)}
-.tabs{display:flex;gap:6px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:4px}
-.tabs a{text-decoration:none;color:var(--muted);font-weight:800;padding:8px 14px;border-radius:12px;font-size:16px}
-.tabs a[aria-current="page"]{background:var(--brand);color:#fff}
-.tools{display:flex;gap:8px}
-.tool{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:8px 14px;font-weight:800;font-size:16px}
-.tool[aria-pressed="false"]{opacity:.55}
+.logo{font-size:56px;line-height:1}
+h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(28px,4vw,48px);line-height:1.05;text-wrap:balance}
+.sub{margin:4px 0 0;font-weight:800;color:var(--muted);font-size:clamp(16px,1.6vw,22px)}
+.ask{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(22px,2.6vw,34px);text-align:center}
 
-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);gap:18px;min-height:0}
-.stage{display:grid;grid-template-rows:1fr auto;gap:14px;min-height:0}
-.cam{position:relative;background:#0d1530;border-radius:24px;overflow:hidden;min-height:0}
-video,#overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.mirror{transform:scaleX(-1)}
-#overlay{pointer-events:none}
-.flip{position:absolute;z-index:3;top:14px;right:14px;border:0;border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.9);color:var(--ink);font-weight:800;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.flip:disabled{opacity:.7;cursor:wait}
-.cam-msg{position:absolute;z-index:2;inset:0;display:grid;place-content:center;text-align:center;color:#fff;padding:24px;gap:10px;font-family:var(--display);font-size:clamp(22px,2.4vw,34px);background:rgba(13,21,48,.78)}
-.cam-msg small{font-family:var(--body);font-size:18px;opacity:.85;max-width:40ch;margin:auto}
-.spinner{width:64px;height:64px;border-radius:50%;border:8px solid rgba(255,255,255,.25);border-top-color:#fff;margin:0 auto;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.rec-badge{position:absolute;top:16px;left:16px;padding:8px 16px;border-radius:999px;color:#fff;font-family:var(--display);font-weight:800;font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
-.flash.on{opacity:.55;transition:none}
-.star-banner{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 22px 10px 10px;border-radius:999px;background:linear-gradient(90deg,#ffd84d,var(--gold));color:var(--ink);font-family:var(--display);font-weight:800;font-size:clamp(22px,2.6vw,36px);box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
-.star-banner img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:4px solid #fff}
-@keyframes pop{from{transform:translateX(-50%) scale(.3);opacity:0}}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-content:center}
+.game{--c:var(--cam);--cd:var(--cam-dark);--cs:var(--cam-soft);
+  display:grid;grid-template-rows:auto auto 1fr auto;gap:10px;text-decoration:none;color:var(--ink);
+  background:var(--panel);border:4px solid var(--c);border-radius:32px;padding:28px;
+  box-shadow:0 10px 0 var(--cd);transition:transform .15s ease, box-shadow .15s ease;touch-action:manipulation}
+.game.draw{--c:var(--draw);--cd:var(--draw-dark);--cs:var(--draw-soft)}
+.game:hover{transform:translateY(-4px);box-shadow:0 14px 0 var(--cd)}
+.game:active{transform:translateY(6px);box-shadow:0 4px 0 var(--cd)}
+.game:focus-visible{outline:5px solid #f59e0b;outline-offset:4px}
+.art{height:clamp(120px,20vh,200px);border-radius:22px;background:var(--cs);display:grid;place-items:center;font-size:clamp(70px,11vh,120px);line-height:1;position:relative;overflow:hidden}
+.art small{position:absolute;font-size:.42em}
+.game h2{margin:6px 0 0;font-family:var(--display);font-weight:800;font-size:clamp(30px,3.4vw,46px);line-height:1}
+.game p{margin:0;color:var(--muted);font-weight:800;font-size:clamp(16px,1.5vw,20px);line-height:1.35}
+.go{justify-self:start;margin-top:8px;background:var(--c);color:#fff;border-radius:16px;padding:12px 22px;font-family:var(--display);font-weight:800;font-size:22px}
 
-.answer{background:var(--panel);border-radius:24px;padding:14px 22px;display:flex;align-items:center;gap:18px;min-height:110px;border:3px solid var(--line)}
-.answer .face{font-size:60px;line-height:1;transition:transform .25s;flex:none}
-.answer .face img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:4px solid var(--gold);display:block}
-.answer .say{font-family:var(--display);font-weight:800;font-size:clamp(26px,3.2vw,48px);line-height:1.05}
-.answer .hint{color:var(--muted);font-weight:800;font-size:18px}
-.answer.hit .face{transform:scale(1.15) rotate(-6deg)}
-.answer.starhit{border-color:var(--gold);background:var(--gold-soft)}
+footer{text-align:center;color:var(--muted);font-weight:700;font-size:14px}
 
-.side{display:flex;flex-direction:column;gap:12px;min-height:0}
-
-/* Bugünün yıldızı */
-.star{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:22px;background:var(--gold-soft);border:3px solid var(--gold)}
-.star.seen{box-shadow:0 0 0 6px rgba(245,179,1,.35)}
-.avatar{width:92px;height:92px;border-radius:50%;background:#fff;border:4px dashed var(--gold);display:grid;place-items:center;font-size:44px;overflow:hidden}
-.avatar.has{border-style:solid}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.eyebrow{font-weight:800;font-size:13px;letter-spacing:.08em;color:var(--gold-ink)}
-#starName{font-family:var(--display);font-weight:800;font-size:28px;border:2px solid transparent;border-radius:10px;background:transparent;color:var(--ink);padding:0 6px;width:100%;min-width:0}
-#starName:hover,#starName:focus{border-color:#f0d98a;background:#fff}
-#starName::placeholder{color:#c9a440}
-.star-meta{font-weight:800;color:var(--gold-ink);font-size:14px;padding-left:6px}
-.star-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.pill{border:0;border-radius:12px;padding:8px 12px;background:var(--gold);color:var(--ink);font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 0 #c98f00}
-.pill.ghosty{background:#fff;box-shadow:0 3px 0 #ead9a3}
-.privacy{grid-column:1/-1;margin:0;font-size:13px;color:var(--gold-ink);font-weight:700}
-.sh{display:none}
-
-/* Nesne karoları */
-.objs-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 4px}
-.objs-head h2{margin:0;font-family:var(--display);font-size:20px}
-.objs-head span{font-weight:800;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
-.objs{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;align-content:start;padding:2px 4px 4px 2px}
-.tile{background:var(--panel);border-radius:16px;padding:8px;border:3px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"emo name del" "emo dots dots" "teach teach teach" "conf conf conf";gap:4px 8px;align-items:center;transition:border-color .2s,box-shadow .2s}
-.tile.top{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
-.tile .emo{grid-area:emo;font-size:30px;width:46px;height:46px;border-radius:12px;border:0;background:color-mix(in srgb,var(--c) 18%,#fff);padding:0}
-.tile .name{grid-area:name;font-family:var(--display);font-weight:800;font-size:18px;border:2px solid transparent;border-radius:8px;padding:0 4px;min-width:0;width:100%;color:var(--ink);background:transparent}
-.tile .name:hover,.tile .name:focus{border-color:var(--line)}
-.tile .del{grid-area:del;border:0;background:transparent;color:var(--muted);font-size:16px;padding:2px 6px;border-radius:8px}
-.tile .del:hover{background:#fdecec;color:var(--bad)}
-.dots{grid-area:dots;display:flex;gap:4px;padding-left:4px}
-.dots i{width:10px;height:10px;border-radius:50%;background:#e3ebf8}
-.dots i.on{background:var(--c)}
-.tile .teach{grid-area:teach;border:0;border-radius:10px;padding:7px;background:var(--c);color:#fff;font-family:var(--display);font-weight:800;font-size:16px;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 70%,#000)}
-.tile .teach.on{transform:translateY(3px);box-shadow:none;filter:brightness(1.1)}
-.tile .teach kbd{font-family:var(--body);font-size:12px;background:rgba(255,255,255,.25);border-radius:5px;padding:1px 6px;margin-left:4px}
-.tile .conf{grid-area:conf;display:flex;align-items:center;gap:6px}
-.tile .conf .track{flex:1;height:10px;background:#edf2fb;border-radius:99px;overflow:hidden}
-.tile .conf .fill{height:100%;background:var(--c);width:0;transition:width .15s}
-.tile .conf b{font-size:13px;min-width:3.4ch;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
-.add{border:3px dashed var(--line);background:transparent;border-radius:16px;padding:10px;color:var(--muted);font-weight:800;font-size:16px;min-height:96px}
-.add:hover{border-color:var(--brand);color:var(--brand)}
-
-footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.learn{border:0;border-radius:20px;padding:14px 32px;background:var(--brand);color:var(--brand-ink);font-family:var(--display);font-weight:800;font-size:28px;box-shadow:0 6px 0 #1d47b8}
-.learn:active{transform:translateY(4px);box-shadow:0 2px 0 #1d47b8}
-.learn.pulse{animation:pulse 1.3s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.05)}}
-.status{flex:1;min-width:200px;font-weight:800;color:var(--muted);font-size:18px}
-.ghost{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 16px;font-weight:800}
-
-.overlay{position:fixed;inset:0;background:rgba(29,43,79,.86);display:grid;place-content:center;text-align:center;color:#fff;z-index:20;gap:10px;padding:24px}
-.overlay .big{font-family:var(--display);font-weight:800;font-size:clamp(90px,16vw,220px);line-height:1}
-.overlay .brain{font-size:clamp(80px,12vw,160px);animation:think 0.6s ease-in-out infinite alternate}
-@keyframes think{to{transform:scale(1.12) rotate(5deg)}}
-.overlay h2{font-family:var(--display);font-size:clamp(30px,4vw,56px);margin:0}
-.dialog{background:var(--panel);color:var(--ink);border-radius:24px;padding:28px;max-width:640px;text-align:left;font-size:18px;max-height:90vh;overflow:auto}
-.dialog h2{font-family:var(--display);color:var(--ink);font-size:32px}
-.dialog ul{padding-left:20px;line-height:1.6}
-.dialog kbd{background:#edf2fb;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-weight:800}
-.dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
-.danger{background:var(--bad);color:#fff;border:0;border-radius:14px;padding:10px 18px;font-weight:800}
-
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 22px;border-radius:16px;font-weight:800;z-index:30;font-size:20px;max-width:90vw;text-align:center}
-.confetti{position:fixed;top:-20px;font-size:34px;z-index:25;pointer-events:none;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-
-@media (max-width:900px), (max-height:620px){
-  body{overflow:auto}
-  .app{height:auto;min-height:100%}
-  main{grid-template-columns:minmax(0,1fr)}
-  .objs{overflow:visible}
-  header{gap:10px;flex-wrap:wrap}
-  html{scroll-padding-bottom:110px}
-  .logo{font-size:34px}
-  #subtitle{display:none}
-  .tabs{order:3;width:100%}
-  .tabs a{flex:1;text-align:center}
-  footer{position:sticky;bottom:0;z-index:5;background:var(--bg);margin-inline:-16px;padding:10px 16px max(10px,env(safe-area-inset-bottom,0px));box-shadow:0 -6px 16px rgba(0,0,0,.06)}
-  .status{display:none}
-  .cam{aspect-ratio:4/3;max-height:70vh}
-  .answer{min-height:0;padding:12px 16px}
-  .answer .face{font-size:46px}
-  .learn{flex:1;font-size:24px;padding:12px 20px}
+@media (max-width:720px){
+  .games{grid-template-columns:minmax(0,1fr);gap:18px;align-content:start}
+  .game{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:16px;row-gap:4px;padding:16px;border-radius:24px;box-shadow:0 7px 0 var(--cd)}
+  .art{grid-row:1 / span 3;width:96px;height:96px;font-size:56px;border-radius:18px;align-self:center}
+  .game h2{margin:0;font-size:28px}
+  .game p{font-size:15px}
+  .go{margin-top:4px;padding:8px 16px;font-size:18px}
+  .logo{font-size:40px}
 }
-@media (max-width:560px){
-  .answer{padding:8px 12px;gap:10px;border-width:2px;border-radius:16px}
-  .answer .face{font-size:30px}
-  .answer .face img{width:40px;height:40px;border-width:3px}
-  .answer .say{font-size:20px}
-  .answer .hint{display:none}
-  .sh{display:inline}
-  .star{gap:10px;padding:10px;border-radius:18px}
-  .avatar{width:60px;height:60px;font-size:30px}
-  #starName{font-size:22px}
-  .star-meta{font-size:13px}
-  .star-actions{margin-top:4px;flex-wrap:nowrap}
-  .pill{padding:7px 12px;font-size:15px}
-  .privacy{font-size:12px}
-  #title{font-size:22px}
-  .logo{font-size:28px}
-  .tool{padding:6px 10px}
-  .lbl{display:none}
-  .objs{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tile{gap:4px 6px;padding:6px}
-  .tile .emo{width:36px;height:36px;font-size:22px}
-  .tile .name{font-size:16px;padding:0 2px}
-  .tile .del{padding:2px 4px}
-  .star-banner{font-size:20px;padding:6px 16px 6px 6px}
-  .star-banner img{width:44px;height:44px}
-}
-@media (max-height:500px){ footer{position:static;box-shadow:none} html{scroll-padding-bottom:0} }
-@media (hover:none){ kbd{display:none} }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="wrap">
   <header>
     <div class="logo" aria-hidden="true">🤖</div>
-    <div class="titles">
-      <input id="title" value="Yapay Zeka Laboratuvarı" aria-label="Başlık" spellcheck="false">
-      <input id="subtitle" value="Bilgisayara birlikte öğretiyoruz!" aria-label="Alt başlık (sınıf adı)" spellcheck="false">
-    </div>
-    <nav class="tabs" aria-label="Oyunlar">
-      <a href="index.html" aria-current="page">📷 Göster, Öğret</a>
-      <a href="cizim.html">✏️ Çiz, Bilsin</a>
-    </nav>
-    <div class="tools">
-      <button class="tool" id="soundBtn" aria-pressed="true" title="Ses (S)">🔊<span class="lbl"> Ses</span></button>
-      <button class="tool" id="fsBtn" title="Tam ekran (F)">⛶</button>
-      <button class="tool" id="helpBtn" title="Yardım (H)">?</button>
+    <div>
+      <h1 id="title">Yapay Zeka Laboratuvarı</h1>
+      <p class="sub" id="subtitle">Bilgisayara birlikte öğretiyoruz!</p>
     </div>
   </header>
 
   <main>
-    <section class="stage">
-      <div class="cam">
-        <video id="video" class="mirror" playsinline muted autoplay></video>
-        <canvas id="overlay" class="mirror"></canvas>
-        <div class="flash" id="flash"></div>
-        <button class="flip" id="flipBtn" hidden>🔄 Kamerayı çevir</button>
-        <div class="star-banner" id="starBanner" hidden></div>
-        <div class="cam-msg" id="camMsg"><div class="spinner"></div><div>Bilgisayarın beyni yükleniyor…</div><small>Birkaç saniye sürebilir.</small></div>
-        <div class="rec-badge" id="recBadge" hidden></div>
-      </div>
-      <div class="answer" id="answer">
-        <div class="face" id="face">🍼</div>
-        <div>
-          <div class="say" id="say">Ben henüz hiçbir şey bilmiyorum!</div>
-          <div class="hint" id="hint">Bana bir şeyler göster, sonra “Öğren!” düğmesine bas.</div>
-        </div>
-      </div>
-    </section>
-
-    <aside class="side" aria-label="Öğretilenler">
-      <section class="star" id="star" aria-label="Bugünün yıldızı">
-        <div class="avatar" id="avatar">⭐</div>
-        <div>
-          <div class="eyebrow">⭐ BUGÜNÜN YILDIZI</div>
-          <input id="starName" placeholder="Adını yaz" maxlength="20" spellcheck="false" aria-label="Bugünün yıldızının adı">
-          <div class="star-meta" id="starMeta">Henüz fotoğraf yok</div>
-          <div class="star-actions">
-            <label class="pill">📁 <span class="lbl">Fotoğraf yükle</span><span class="sh">Yükle</span><input type="file" id="starFile" class="vh" accept="image/*" multiple></label>
-            <button class="pill" id="starCam">📸 <span class="lbl">Kameradan çek</span><span class="sh">Çek</span></button>
-            <button class="pill ghosty" id="starClear" title="Fotoğrafları sil" aria-label="Fotoğrafları sil" hidden>🗑</button>
-          </div>
-        </div>
-        <p class="privacy">🔒 Fotoğraflar sadece bu cihazda saklanır, hiçbir yere gönderilmez.</p>
-      </section>
-
-      <div class="objs-head"><h2>Nesneler</h2><span id="objCount">0 / 20</span></div>
-      <div class="objs" id="objs"></div>
-    </aside>
+    <p class="ask">Hangi oyunu oynamak istersin?</p>
+    <div class="games" style="margin-top:20px">
+      <a class="game" href="kamera.html">
+        <div class="art" aria-hidden="true">📷<small style="right:16%;top:14%">⭐</small><small style="left:14%;bottom:12%">🧸</small></div>
+        <h2>Göster, Öğret</h2>
+        <p>Kameraya bir şey göster, bilgisayar öğrensin. Bugünün yıldızını da tanısın!</p>
+        <span class="go">Başla →</span>
+      </a>
+      <a class="game draw" href="cizim.html">
+        <div class="art" aria-hidden="true">✏️<small style="right:14%;top:14%">☀️</small><small style="left:14%;bottom:12%">🐱</small></div>
+        <h2>Çiz, Bilsin</h2>
+        <p>Sen çiz, bilgisayar ne çizdiğini tahmin etsin!</p>
+        <span class="go">Başla →</span>
+      </a>
+    </div>
   </main>
 
-  <footer>
-    <button class="learn" id="learnBtn">🧠 Öğren!</button>
-    <div class="status" id="status">“+ Nesne ekle” ile kameraya göstereceğiniz şeyleri ekleyin.</div>
-    <button class="ghost" id="resetBtn">↺ Nesneleri sıfırla</button>
-  </footer>
+  <footer>🔒 İnternet olmadan da çalışır. Fotoğraflar ve çizimler bu cihazdan çıkmaz.</footer>
 </div>
-
-<div class="overlay" id="thinking" hidden>
-  <div class="brain">🧠</div>
-  <h2 id="thinkText">Bilgisayar düşünüyor…</h2>
-  <div class="big" id="count">3</div>
-</div>
-
-<div class="overlay" id="help" hidden>
-  <div class="dialog" role="dialog" aria-labelledby="helpTitle">
-    <h2 id="helpTitle">Nasıl oynanır?</h2>
-    <ul>
-      <li><b>Bugünün yıldızı:</b> Önceden birkaç fotoğraf yükleyin ya da “Kameradan çek” ile birkaç kare çekin (her dokunuş 1 kare). Yıldız kameraya bakınca bilgisayar onu tanır ve sesli olarak söyler. Fotoğraflar bu cihazda kalır, sayfa yeniden açılınca kendiliğinden gelir.</li>
-      <li><b>Nesneler:</b> “+ Nesne ekle” deyin, adını yazın. Nesneyi kameraya tutup “📸 Çek”e dokunun; her dokunuş 1 fotoğraf. Nesneyi her seferinde biraz çevirin. 5 fotoğraf olunca nesne hazır.</li>
-      <li>En az iki nesne hazır olunca <b>🧠 Öğren!</b> düğmesine basın. Yıldızı tanımak için “Öğren!” gerekmez.</li>
-      <li>Kartların adına ve emojisine dokunarak değiştirebilirsiniz.</li>
-    </ul>
-    <p><b>Kısayollar:</b> <kbd>1</kbd>–<kbd>9</kbd> o nesnenin fotoğrafını çek · <kbd>Enter</kbd> öğren · <kbd>S</kbd> ses · <kbd>F</kbd> tam ekran · <kbd>H</kbd> yardım</p>
-    <p id="voiceInfo" style="color:var(--muted)"></p>
-    <div class="row"><button class="ghost" id="testVoice">🔊 Sesi dene</button><button class="learn" style="font-size:22px;padding:10px 24px" id="helpClose">Tamam</button></div>
-  </div>
-</div>
-
-<div class="overlay" id="confirm" hidden>
-  <div class="dialog" role="dialog" aria-labelledby="confTitle">
-    <h2 id="confTitle"></h2>
-    <p id="confText"></p>
-    <div class="row"><button class="ghost" id="confNo">Vazgeç</button><button class="danger" id="confYes">Evet, sil</button></div>
-  </div>
-</div>
-
-<div class="toast" id="toast" hidden></div>
-
-<script src="lib/face-api.js"></script>
-<script src="lib/face-models.js"></script>
-<script src="lib/model-data.js"></script>
 <script>
-(() => {
-'use strict';
-const $ = s => document.querySelector(s);
-const tf = faceapi.tf;
-const COLORS = ['#ff6b3d','#2f9e44','#8b5cf6','#e64980','#1c7ed6','#f08c00','#0ca678','#d6336c','#5f3dc4','#e8590c',
-                '#2b8a3e','#1971c2','#c2255c','#7048e8','#099268','#d9480f','#3b5bdb','#a61e4d','#5c940d','#0b7285'];
-const EMOJIS = ['🧸','⚽','🍎','🚗','🐶','🐱','📚','🎈','🦖','🍌','🥤','🖍️','✏️','🧃','🪀','🧩','🎨','🥄','🧦','👟',
-                '🧢','🕶️','🔑','📱','⏰','🌵','🍪','🥕','🦆','🐰','🦁','🐸','🚂','✈️','🎸','🥁','🪁','🛼','⭐','💡'];
-const MAX_OBJECTS = 20, SHOTS = 5, K = 7, MAX_STAR_FACES = 20;
-const STAR_DIST = 0.5;           // yüz tanıma eşiği (küçük = daha seçici)
-const FEATURE_NODE = 'module_apply_default/MobilenetV2/Logits/AvgPool';
-
-const store = { get(k){ try{ return JSON.parse(localStorage.getItem('yzlab:'+k)); }catch(e){ return null; } },
-                set(k,v){ try{ localStorage.setItem('yzlab:'+k, JSON.stringify(v)); return true; }catch(e){ return false; } } };
-const f32ToB64 = a => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i+8192)); return btoa(s); };
-const b64ToF32 = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Float32Array(u.buffer); };
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-
-let model = null, facesReady = false, video = $('#video');
-let soundOn = store.get('sound') !== false;
-
-/* ---------- kayıtlı durum ---------- */
-const savedStar = store.get('star') || {};
-const star = { name: savedStar.name || '', thumb: savedStar.thumb || null, desc: (savedStar.desc || []).map(b64ToF32) };
-let objects = (store.get('objects') || []).slice(0, MAX_OBJECTS).map(o => ({ name:o.name, emoji:o.emoji, samples:(o.samples||[]).map(b64ToF32) }));
-let trained = !!store.get('trained') && readyObjects().length >= 2 && objects.every(o => o.samples.length >= SHOTS);
-let dirty = false, busy = null, probs = [], lastTop = -1, stableSince = 0, lastSpoken = -1, lastSpeakAt = 0;
-
-function saveStar(){
-  const ok = store.set('star', { name: star.name, thumb: star.thumb, desc: star.desc.map(f32ToB64) });
-  if (!ok) toast('Cihaz hafızası dolu, fotoğraflar kaydedilemedi.');
+// Kamera oyununda değiştirilen başlık ve alt başlık burada da görünsün
+for (const id of ['title', 'subtitle']) {
+  try { const v = JSON.parse(localStorage.getItem('yzlab:' + id)); if (v) document.getElementById(id).textContent = v; } catch (e) {}
 }
-function saveObjects(){
-  store.set('objects', objects.map(o => ({ name:o.name, emoji:o.emoji, samples:o.samples.map(f32ToB64) })));
-  store.set('trained', trained);
-}
-function readyObjects(){ return objects.filter(o => o.samples.length >= SHOTS); }
-
-/* ---------- başlık ---------- */
-for (const id of ['title','subtitle']) {
-  const el = $('#'+id), saved = store.get(id);
-  if (saved) el.value = saved;
-  el.addEventListener('input', () => store.set(id, el.value));
-  el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); });
-}
-
-/* ---------- ses ---------- */
-let actx = null;
-function beep(freq=660, dur=0.06, type='sine', vol=0.08, when=0){
-  if (!soundOn) return;
-  try{
-    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-    const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
-    o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+0.02);
-  }catch(e){}
-}
-const fanfare = () => [523,659,784,1047].forEach((f,i)=>beep(f,0.22,'triangle',0.12,i*0.13));
-const sparkle = () => [1047,1319,1568,2093,1568,2093].forEach((f,i)=>beep(f,0.18,'sine',0.07,i*0.09));
-const shutter = () => { beep(1800,0.03,'square',0.04); beep(900,0.05,'square',0.03,0.04); };
-
-let trVoice = null;
-function pickVoice(){
-  const vs = speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang));
-  trVoice = vs.find(v => /natural|online/i.test(v.name)) || vs.find(v => /google/i.test(v.name)) || vs[0] || null;
-  $('#voiceInfo').textContent = trVoice ? 'Konuşan ses: ' + trVoice.name
-    : 'Bu tarayıcıda Türkçe ses bulunamadı. Microsoft Edge ile açarsanız Türkçe ses genelde hazır gelir.';
-}
-if ('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function speak(text){
-  if (!soundOn || !('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'tr-TR'; if (trVoice) u.voice = trVoice; u.rate = 0.95; u.pitch = 1.25;
-  speechSynthesis.speak(u);
-}
-const LINES = [n => `Bunu biliyorum! ${n}!`, n => `Bence bu ${n}!`, n => `Kolay! ${n}!`, n => `${n}! Doğru mu?`];
-const starLine = () => star.name.trim() ? `Aa, işte bu bugünün yıldızı ${star.name.trim()}!` : 'Aa, işte bu bugünün yıldızı!';
-
-/* ---------- bugünün yıldızı ---------- */
-const starName = $('#starName');
-starName.value = star.name;
-starName.addEventListener('input', () => { star.name = starName.value; saveStar(); });
-starName.addEventListener('keydown', e => { if (e.key === 'Enter') starName.blur(); });
-
-function renderStar(){
-  const av = $('#avatar');
-  av.classList.toggle('has', !!star.thumb);
-  av.innerHTML = star.thumb ? `<img alt="" src="${star.thumb}">` : '⭐';
-  const n = star.desc.length;
-  $('#starMeta').textContent = n ? `${n} fotoğraftan öğrendim ✓` : 'Henüz fotoğraf yok. 3–5 fotoğraf yeterli.';
-  $('#starClear').hidden = !n;
-  if (!trained) idleAnswer();
-}
-
-let faceQ = Promise.resolve();
-function withFace(fn){ const p = faceQ.then(fn, fn); faceQ = p.catch(() => {}); return p; }
-const faceOpts = size => new faceapi.TinyFaceDetectorOptions({ inputSize: size, scoreThreshold: 0.45 });
-async function largestFace(src, size){
-  const dets = await withFace(() => faceapi.detectAllFaces(src, faceOpts(size)).withFaceLandmarks().withFaceDescriptors());
-  if (!dets.length) return null;
-  return dets.reduce((a, b) => (b.detection.box.area > a.detection.box.area ? b : a));
-}
-function makeThumb(src, box){
-  const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height;
-  const m = Math.max(box.width, box.height) * 0.45, side = Math.max(box.width, box.height) + 2*m;
-  const cx = box.x + box.width/2, cy = box.y + box.height/2;
-  let x = Math.max(0, cx - side/2), y = Math.max(0, cy - side/2);
-  const s = Math.min(side, sw - x, sh - y);
-  const c = document.createElement('canvas'); c.width = c.height = 160;
-  c.getContext('2d').drawImage(src, x, y, s, s, 0, 0, 160, 160);
-  return c.toDataURL('image/jpeg', 0.85);
-}
-function addStarFace(r, src){
-  star.desc.push(new Float32Array(r.descriptor));
-  if (star.desc.length > MAX_STAR_FACES) star.desc.shift();
-  if (!star.thumb) star.thumb = makeThumb(src, r.detection.box);
-}
-
-$('#starFile').addEventListener('change', async e => {
-  const files = [...e.target.files]; e.target.value = '';
-  if (!files.length) return;
-  if (!facesReady) return toast('Biraz bekleyin, bilgisayarın beyni hâlâ yükleniyor.');
-  busy = 'star'; let found = 0;
-  $('#starMeta').textContent = 'Fotoğraflara bakıyorum…';
-  for (const f of files){
-    const url = URL.createObjectURL(f);
-    try{
-      const img = new Image(); img.src = url; await img.decode();
-      const r = await largestFace(img, 416);
-      if (r){ addStarFace(r, img); found++; }
-    }catch(err){ console.warn(err); }
-    URL.revokeObjectURL(url);
-  }
-  busy = null; saveStar(); renderStar();
-  if (found) { toast(`${files.length} fotoğrafın ${found} tanesinde yüz buldum ✓`); sparkle(); }
-  else toast('Fotoğraflarda yüz bulamadım. Yüzün net göründüğü fotoğraflar seçin.');
-});
-
-$('#starCam').addEventListener('click', async () => {
-  if (busy) return;
-  if (!facesReady || !camReady()) return toast('Kamera henüz hazır değil.');
-  busy = 'star'; let got = false;
-  showBadge('⭐ Kameraya bak!', 'var(--gold)');
-  for (let tries = 0; tries < 6 && !got; tries++){           // tek kare: yüz bulunana kadar ~1,5 sn dener
-    try{
-      const r = await largestFace(video, 416);
-      if (r){ addStarFace(r, video); got = true; flash(); shutter(); }
-    }catch(err){ console.warn(err); }
-    if (!got) await sleep(250);
-  }
-  hideBadge(); busy = null; saveStar(); renderStar();
-  toast(got ? `Çektim ✓ Toplam ${star.desc.length} fotoğraf. Farklı açılardan birkaç tane daha çekebilirsiniz.` : 'Yüz göremedim. Kameraya biraz daha yaklaşsın.');
-  if (got) sparkle();
-});
-
-$('#starClear').addEventListener('click', () => askConfirm('Yıldızın fotoğrafları silinsin mi?', 'Bu cihazdaki fotoğraflar ve yüz bilgisi silinir.', () => {
-  star.desc = []; star.thumb = null; saveStar(); renderStar(); setStarPresent(false);
-}));
-
-/* ---------- nesne karoları ---------- */
-function renderObjects(){
-  const box = $('#objs'); box.innerHTML = '';
-  objects.forEach((o, i) => {
-    o.color = COLORS[i % COLORS.length];
-    const t = document.createElement('div');
-    t.className = 'tile'; t.style.setProperty('--c', o.color);
-    t.innerHTML = `
-      <button class="emo" title="Emojiyi değiştir" aria-label="Emojiyi değiştir">${o.emoji}</button>
-      <input class="name" id="name${i}" aria-label="Nesnenin adı" spellcheck="false" maxlength="20">
-      <button class="del" title="Sil" aria-label="Nesneyi sil">✕</button>
-      <div class="dots">${'<i></i>'.repeat(SHOTS)}</div>
-      <button class="teach"><span class="tl">📸 Çek</span>${i < 9 ? ` <kbd>${i+1}</kbd>` : ''}</button>
-      <div class="conf" ${trained ? '' : 'hidden'}><div class="track"><div class="fill"></div></div><b>0%</b></div>`;
-    const name = t.querySelector('.name');
-    name.value = o.name;
-    name.addEventListener('input', () => { o.name = name.value || '?'; saveObjects(); });
-    name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); });
-    t.querySelector('.emo').addEventListener('click', () => {
-      o.emoji = EMOJIS[(EMOJIS.indexOf(o.emoji)+1) % EMOJIS.length];
-      t.querySelector('.emo').textContent = o.emoji; saveObjects();
-    });
-    t.querySelector('.del').addEventListener('click', () => { objects.splice(i,1); markDirty(); saveObjects(); renderObjects(); });
-    t.querySelector('.teach').addEventListener('click', () => teach(i));
-    box.appendChild(t);
-  });
-  if (objects.length < MAX_OBJECTS){
-    const add = document.createElement('button');
-    add.className = 'add'; add.textContent = '+ Nesne ekle';
-    add.addEventListener('click', addObject);
-    box.appendChild(add);
-  }
-  $('#objCount').textContent = `${objects.length} / ${MAX_OBJECTS}`;
-  updateDots();
-}
-function addObject(){
-  if (objects.length >= MAX_OBJECTS) return;
-  const used = new Set(objects.map(o => o.emoji));
-  objects.push({ name:'Yeni şey', emoji: EMOJIS.find(e => !used.has(e)) || '⭐', samples:[] });
-  markDirty(); saveObjects(); renderObjects();
-  const inp = $('#name'+(objects.length-1)); inp.focus(); inp.select();
-  inp.scrollIntoView({ block:'nearest' });
-}
-function updateDots(){
-  document.querySelectorAll('.tile').forEach((t, i) => {
-    if (!objects[i]) return;
-    const n = objects[i].samples.length;
-    t.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k < n));
-    t.querySelector('.teach .tl').textContent = n >= SHOTS ? '🔄 Yeniden çek' : `📸 Çek ${n}/${SHOTS}`;
-  });
-  const ready = objects.length >= 2 && objects.every(o => o.samples.length >= SHOTS);
-  $('#learnBtn').classList.toggle('pulse', ready && (!trained || dirty));
-}
-
-/* ---------- kamera + modeller ---------- */
-function decode(b64){ const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
-async function init(){
-  try{
-    await tf.ready();
-    const w = decode(window.MODEL_WEIGHTS_B64); window.MODEL_WEIGHTS_B64 = null;
-    model = await tf.loadGraphModel(tf.io.fromMemory({ modelTopology: MODEL_DATA.modelTopology, weightSpecs: MODEL_DATA.weightSpecs, weightData: w.buffer }));
-    tf.tidy(() => model.execute(tf.zeros([1,224,224,3]), FEATURE_NODE));
-    for (const [key, net] of [['tiny_face_detector_model', faceapi.nets.tinyFaceDetector], ['face_landmark_68_model', faceapi.nets.faceLandmark68Net], ['face_recognition_model', faceapi.nets.faceRecognitionNet]]){
-      await net.loadFromWeightMap(tf.io.decodeWeights(decode(FACE_MODELS[key].b64).buffer, FACE_MODELS[key].specs));
-    }
-    window.FACE_MODELS = null;
-    facesReady = true;
-  }catch(e){
-    console.error(e);
-    return camMessage('😵 Bilgisayarın beyni yüklenemedi.', 'lib klasörünün index.html ile aynı yerde durduğundan emin olun. Hata: ' + e.message);
-  }
-  camMessage('📷 Kamera açılıyor…', 'Tarayıcı izin isterse “İzin ver”e tıklayın.');
-  try{
-    await startCamera();
-    $('#camMsg').hidden = true;
-    loop();
-    withFace(async () => { for (const s of [320, 416]) { try{ await faceapi.detectAllFaces(video, faceOpts(s)).withFaceLandmarks().withFaceDescriptors(); }catch(e){} } });
-    faceLoop();
-    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
-    $('#flipBtn').hidden = cams.length < 2;
-  }catch(e){
-    console.error(e);
-    camMessage('📷 Kameraya ulaşılamadı.', 'Adres çubuğundaki kamera simgesine tıklayıp izin verin, sonra sayfayı yenileyin. Kamerayı başka bir program kullanıyorsa kapatın.');
-  }
-}
-/* Kamera: aynı anda tek kamera açık tutulur, çevirme sırasında ikinci dokunuş yok sayılır,
-   açılamayan kamerada önceki kameraya geri dönülür. */
-let camSwitching = false, curDeviceId = null, isFront = true;
-const camReady = () => !camSwitching && video.readyState >= 2 && video.videoWidth > 0;
-function withTimeout(p, ms){ return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('timeout'), { name:'TimeoutError' })), ms))]); }
-function stopStream(){ const s = video.srcObject; if (s) s.getTracks().forEach(t => t.stop()); video.srcObject = null; }
-async function openCamera(spec){
-  stopStream();
-  await sleep(150);                       // bazı telefonlar önceki kamerayı bırakmak için kısa süre ister
-  const v = { width:{ideal:1280}, height:{ideal:720} };
-  if (spec.deviceId) v.deviceId = { exact: spec.deviceId };
-  else v.facingMode = spec.exact ? { exact: spec.facing } : spec.facing;
-  let stream;
-  for (let attempt = 0; ; attempt++){
-    const p = navigator.mediaDevices.getUserMedia({ video: v, audio: false });
-    try{ stream = await withTimeout(p, 8000); break; }
-    catch(e){
-      p.then(s => s.getTracks().forEach(t => t.stop())).catch(() => {});   // geç gelen kamerayı kapat
-      // kamera henüz serbest kalmadıysa kısa bekleyip tekrar dene; izin/uyumsuzluk hatalarında bekleme
-      if (attempt >= 2 || !['NotReadableError','NotFoundError','AbortError','TimeoutError','TrackStartError'].includes(e.name)) throw e;
-      await sleep(400 * (attempt + 1));
-    }
-  }
-  video.srcObject = stream;
-  try{ await video.play(); }catch(e){ if (e.name !== 'AbortError') throw e; }
-  if (video.readyState < 2) await withTimeout(new Promise(r => video.addEventListener('loadeddata', r, { once:true })), 5000).catch(() => {});
-  const tr = stream.getVideoTracks()[0], st = (tr && tr.getSettings) ? tr.getSettings() : {};
-  curDeviceId = st.deviceId || spec.deviceId || null;
-  isFront = st.facingMode ? st.facingMode === 'user' : (spec.facing ? spec.facing === 'user' : !/back|rear|arka|environment/i.test(tr ? tr.label : ''));
-  video.classList.toggle('mirror', isFront);
-  $('#overlay').classList.toggle('mirror', isFront);
-  if (facesReady) $('#camMsg').hidden = true;
-}
-const startCamera = () => openCamera({ facing: 'user' });
-async function flipCamera(){
-  if (camSwitching) return;
-  if (busy) return toast('Fotoğraf çekimi bitince deneyin.');
-  camSwitching = true;
-  const btn = $('#flipBtn'); btn.disabled = true; btn.textContent = '⏳ Kamera değişiyor…';
-  const prev = curDeviceId, wantFront = !isFront;
-  try{
-    let ok = false;
-    // 1) Telefon ve tablet: ön ↔ arka kamera
-    try{ await openCamera({ facing: wantFront ? 'user' : 'environment', exact: true }); ok = !prev || curDeviceId !== prev; }catch(e){}
-    // 2) Laptop ve harici kamera: listedeki sıradaki kameraya geç
-    if (!ok){
-      const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId);
-      const next = cams[(cams.findIndex(c => c.deviceId === prev) + 1) % cams.length];
-      if (next && next.deviceId !== prev){ await openCamera({ deviceId: next.deviceId }); ok = true; }
-    }
-    if (!ok) throw new Error('Başka kamera yok');
-  }catch(e){
-    console.warn(e);
-    toast('Diğer kamera açılamadı.');
-    try{ await openCamera(prev ? { deviceId: prev } : { facing: 'user' }); }
-    catch(e2){ camMessage('📷 Kamera açılamadı.', 'Sayfayı yenileyin. Kamerayı başka bir uygulama kullanıyorsa kapatın.'); }
-  }finally{
-    camSwitching = false; btn.disabled = false; btn.textContent = '🔄 Kamerayı çevir';
-  }
-}
-$('#flipBtn').addEventListener('click', flipCamera);
-function camMessage(title, small){ const m = $('#camMsg'); m.hidden = false; m.innerHTML = `<div>${title}</div><small>${small}</small>`; }
-function showBadge(text, bg){ const b = $('#recBadge'); b.hidden = false; b.style.background = bg; b.textContent = text; }
-function hideBadge(){ $('#recBadge').hidden = true; }
-function flash(){ const f = $('#flash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on'))); }
-
-function embed(){
-  return tf.tidy(() => {
-    const img = tf.browser.fromPixels(video);
-    const [h, w] = img.shape, s = Math.min(h, w);
-    const crop = img.slice([Math.floor((h-s)/2), Math.floor((w-s)/2), 0], [s, s, 3]);
-    const x = tf.image.resizeBilinear(crop, [224,224]).toFloat().div(255).expandDims(0);
-    const f = model.execute(x, FEATURE_NODE).reshape([-1]);
-    return f.div(f.norm().add(1e-8)).dataSync().slice();
-  });
-}
-function classify(f){
-  const sims = [];
-  objects.forEach((o, ci) => { for (const s of o.samples){ let d = 0; for (let j = 0; j < f.length; j++) d += f[j]*s[j]; sims.push([d, ci]); } });
-  sims.sort((a,b) => b[0]-a[0]);
-  const k = Math.min(K, sims.length), votes = new Array(objects.length).fill(0);
-  for (let i = 0; i < k; i++) votes[sims[i][1]]++;
-  return { p: votes.map(v => v / k), best: sims.length ? sims[0][0] : 0 };
-}
-
-/* ---------- nesne öğretme: her dokunuş 1 fotoğraf, 5 fotoğrafta hazır ---------- */
-let badgeT;
-function teach(i){
-  if (busy || !objects[i]) return;
-  if (!model || !camReady()) return toast('Kamera henüz hazır değil.');
-  const o = objects[i];
-  if (o.samples.length >= SHOTS) o.samples = [];          // "Yeniden çek": baştan başla
-  o.samples.push(embed()); flash(); shutter();
-  const n = o.samples.length;
-  showBadge(`${o.emoji} ${o.name}: ${n} / ${SHOTS}`, o.color);
-  clearTimeout(badgeT); badgeT = setTimeout(hideBadge, 1200);
-  markDirty(); saveObjects(); updateDots();
-  if (n === SHOTS) beep(1047, 0.12, 'triangle', 0.08);
-  const missing = objects.filter(x => x.samples.length < SHOTS);
-  $('#status').textContent = n < SHOTS ? `“${o.name}”: ${n}/${SHOTS}. Nesneyi biraz çevirip tekrar çekin.`
-    : missing.length ? `“${o.name}” hazır ✓ Sırada: ${missing.map(x => x.emoji + ' ' + x.name).join(', ')}`
-    : objects.length < 2 ? 'Bir nesne daha ekleyin, bilgisayar en az iki şeyi karşılaştırmalı.' : 'Hepsi hazır! Şimdi “Öğren!” düğmesine basın.';
-}
-function markDirty(){
-  if (trained && !dirty){ dirty = true; $('#status').textContent = 'Yeni şeyler var. Bilgisayarın bunları da öğrenmesi için tekrar “Öğren!”e basın.'; }
-  updateDots();
-}
-
-/* ---------- döngüler ---------- */
-let lastTick = 0;
-function loop(t = 0){
-  requestAnimationFrame(loop);
-  if (!model || !camReady() || busy || !trained || dirty || t - lastTick < 150) return;
-  lastTick = t;
-  const r = classify(embed());
-  probs = r.p; showObjectPrediction(t, r.best);
-}
-
-let starPresent = false, hitRun = 0, missRun = 0, lastStarSeen = 0, lastStarSaid = 0;
-async function faceLoop(){
-  const ov = $('#overlay'), ctx = ov.getContext('2d');
-  for (;;){
-    await sleep(220);
-    if (!facesReady || busy || !camReady() || !star.desc.length || document.hidden){ if (!star.desc.length) { ctx.clearRect(0,0,ov.width,ov.height); setStarPresent(false); } continue; }
-    let match = null;
-    try{
-      const dets = await withFace(() => faceapi.detectAllFaces(video, faceOpts(320)).withFaceLandmarks().withFaceDescriptors());
-      for (const d of dets){
-        let best = Infinity; for (const s of star.desc) best = Math.min(best, faceapi.euclideanDistance(d.descriptor, s));
-        if (best < STAR_DIST && (!match || best < match.dist)) match = { dist: best, box: d.detection.box };
-      }
-    }catch(e){ console.warn(e); continue; }
-    if (!camReady()) continue;
-    drawBox(ov, ctx, match && match.box);
-    if (match){ hitRun++; missRun = 0; } else { missRun++; hitRun = 0; }
-    if (hitRun >= 2) setStarPresent(true);
-    if (missRun >= 5) setStarPresent(false);
-  }
-}
-function drawBox(ov, ctx, box){
-  const cw = ov.clientWidth, ch = ov.clientHeight, dpr = window.devicePixelRatio || 1;
-  if (ov.width !== Math.round(cw*dpr) || ov.height !== Math.round(ch*dpr)){ ov.width = Math.round(cw*dpr); ov.height = Math.round(ch*dpr); }
-  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cw,ch);
-  if (!box) return;
-  const vw = video.videoWidth, vh = video.videoHeight, sc = Math.max(cw/vw, ch/vh);
-  const ox = (cw - vw*sc)/2, oy = (ch - vh*sc)/2, pad = 0.18;
-  const x = ox + (box.x - box.width*pad)*sc, y = oy + (box.y - box.height*pad*1.4)*sc, w = box.width*(1+2*pad)*sc, h = box.height*(1+2*pad*1.4)*sc;
-  ctx.lineWidth = 7; ctx.strokeStyle = '#f5b301'; ctx.shadowColor = 'rgba(245,179,1,.8)'; ctx.shadowBlur = 18;
-  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 24) : ctx.rect(x, y, w, h); ctx.stroke();
-  ctx.shadowBlur = 0; ctx.font = `${Math.max(28, w*0.22)}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = 'center';
-  ctx.fillText('⭐', x + w/2, y - 8);
-}
-function setStarPresent(on){
-  const now = performance.now();
-  if (on) lastStarSeen = now;
-  if (on === starPresent) return;
-  starPresent = on;
-  $('#star').classList.toggle('seen', on);
-  const banner = $('#starBanner');
-  if (on){
-    const nm = star.name.trim();
-    banner.innerHTML = (star.thumb ? `<img alt="" src="${star.thumb}">` : '<span>⭐</span>') + `<span>⭐ Bugünün yıldızı${nm ? ': ' + esc(nm) : ''}!</span>`;
-    banner.hidden = false;
-    showStarAnswer();
-    if (now - lastStarSaid > 15000){ lastStarSaid = now; sparkle(); confetti(['⭐','🌟','✨','💛']); speak(starLine()); lastSpeakAt = now; }
-  } else {
-    banner.hidden = true;
-    if (!trained || dirty) idleAnswer();
-  }
-}
-function showStarAnswer(){
-  const nm = star.name.trim();
-  $('#face').innerHTML = star.thumb ? `<img alt="" src="${star.thumb}">` : '⭐';
-  $('#say').textContent = nm ? `${nm}! ⭐` : 'Bugünün yıldızı! ⭐';
-  $('#hint').textContent = 'Aa, işte bu bugünün yıldızı!';
-  const ans = $('#answer'); ans.className = 'answer starhit hit'; ans.style.borderColor = '';
-  document.querySelectorAll('.tile').forEach(t => t.classList.remove('top'));
-}
-
-function showObjectPrediction(now, bestSim){
-  let top = 0; probs.forEach((p,i) => { if (p > probs[top]) top = i; });
-  const p = probs[top], o = objects[top];
-  document.querySelectorAll('.tile').forEach((t, i) => {
-    const pc = Math.round((probs[i]||0) * 100);
-    t.querySelector('.conf .fill').style.width = pc + '%';
-    t.querySelector('.conf b').textContent = pc + '%';
-    t.classList.toggle('top', !starPresent && i === top && p >= 0.7);
-  });
-  if (starPresent) return;
-  if (top !== lastTop){ lastTop = top; stableSince = now; }
-  const ans = $('#answer');
-  if (p >= 0.7 && bestSim > 0.55){
-    $('#face').textContent = o.emoji;
-    $('#say').textContent = o.name + '!';
-    $('#hint').textContent = `%${Math.round(p*100)} eminim.`;
-    ans.className = 'answer hit'; ans.style.borderColor = o.color;
-    if (now - stableSince > 700 && (top !== lastSpoken || now - lastSpeakAt > 6000) && now - lastSpeakAt > 2200){
-      lastSpoken = top; lastSpeakAt = now;
-      speak(LINES[Math.floor(Math.random()*LINES.length)](o.name));
-    }
-  } else {
-    $('#face').textContent = '🤔';
-    $('#say').textContent = 'Hmm… emin değilim.';
-    $('#hint').textContent = 'Biraz daha yaklaştırır mısın?';
-    ans.className = 'answer'; ans.style.borderColor = '';
-  }
-}
-function idleAnswer(){
-  if (starPresent) return;
-  const ans = $('#answer'); ans.className = 'answer'; ans.style.borderColor = '';
-  if (trained && !dirty){ $('#face').textContent = '👀'; $('#say').textContent = 'Bana bir şey göster!'; $('#hint').textContent = ''; return; }
-  if (star.desc.length){
-    $('#face').textContent = '👀';
-    $('#say').textContent = 'Bugünün yıldızını arıyorum…';
-    $('#hint').textContent = 'Nesneleri de öğretip “Öğren!”e basabilirsiniz.';
-  } else {
-    $('#face').textContent = '🍼';
-    $('#say').textContent = 'Ben henüz hiçbir şey bilmiyorum!';
-    $('#hint').textContent = 'Bana bir şeyler göster, sonra “Öğren!” düğmesine bas.';
-  }
-}
-
-/* ---------- öğren ---------- */
-let learning = false;
-async function learn(){
-  if (learning || busy) return;
-  const missing = objects.filter(o => o.samples.length < SHOTS);
-  if (objects.length < 2 || missing.length){
-    speak('Önce bana biraz daha göstermelisin!');
-    return toast(objects.length < 2 ? 'En az iki nesne ekleyip fotoğraflarını çekin.'
-      : `Şunların fotoğrafı eksik: ${missing.map(o => o.emoji + ' ' + o.name).join(', ')}`);
-  }
-  learning = true; trained = false;
-  const ov = $('#thinking'); ov.hidden = false;
-  $('#thinkText').textContent = 'Bilgisayar düşünüyor…';
-  speak('Hmm, düşünüyorum…');
-  for (const n of [3,2,1]){ $('#count').textContent = n; beep(440 + (3-n)*120, 0.15, 'square', 0.06); await sleep(900); }
-  $('#count').textContent = '🎉'; $('#thinkText').textContent = 'Öğrendim!';
-  fanfare(); confetti(['🎉','⭐','🎈','✨', ...objects.map(o => o.emoji)]); speak('Öğrendim! Hadi beni dene!');
-  await sleep(1300);
-  ov.hidden = true;
-  trained = true; dirty = false; learning = false; lastSpoken = -1; lastSpeakAt = performance.now();
-  saveObjects(); renderObjects(); idleAnswer();
-  $('#status').textContent = 'Şimdi bir şey gösterin, bakalım bilgisayar bilecek mi?';
-}
-$('#learnBtn').addEventListener('click', learn);
-
-function confetti(set){
-  for (let i = 0; i < 40; i++){
-    const s = document.createElement('div'); s.className = 'confetti';
-    s.textContent = set[i % set.length];
-    s.style.left = Math.random()*100 + 'vw';
-    s.style.animationDuration = (1.6 + Math.random()*1.6) + 's';
-    s.style.animationDelay = (Math.random()*0.5) + 's';
-    document.body.appendChild(s); setTimeout(() => s.remove(), 4000);
-  }
-}
-
-/* ---------- onay, sıfırla, yardım, ses, tam ekran ---------- */
-let confirmCb = null;
-function askConfirm(title, text, cb){ $('#confTitle').textContent = title; $('#confText').textContent = text; confirmCb = cb; $('#confirm').hidden = false; }
-$('#confNo').addEventListener('click', () => { $('#confirm').hidden = true; confirmCb = null; });
-$('#confYes').addEventListener('click', () => { $('#confirm').hidden = true; const cb = confirmCb; confirmCb = null; if (cb) cb(); });
-$('#resetBtn').addEventListener('click', () => askConfirm('Nesneler sıfırlansın mı?', 'Nesnelerin fotoğrafları silinir, adları kalır. Bugünün yıldızı silinmez.', () => {
-  objects.forEach(o => o.samples = []); trained = false; dirty = false; probs = [];
-  saveObjects(); renderObjects(); idleAnswer();
-  $('#status').textContent = 'Nesneyi kameraya tutup “📸 Çek”e dokunun, her nesne için 5 fotoğraf.';
-}));
-function toggleHelp(){ const h = $('#help'); h.hidden = !h.hidden; }
-$('#helpBtn').addEventListener('click', toggleHelp);
-$('#helpClose').addEventListener('click', toggleHelp);
-$('#testVoice').addEventListener('click', () => { const was = soundOn; soundOn = true; speak(starLine()); soundOn = was; });
-function setSound(on){ soundOn = on; store.set('sound', on); $('#soundBtn').setAttribute('aria-pressed', on); $('#soundBtn').innerHTML = (on ? '🔊' : '🔇') + '<span class="lbl"> Ses</span>'; if (!on && 'speechSynthesis' in window) speechSynthesis.cancel(); }
-setSound(soundOn);
-$('#soundBtn').addEventListener('click', () => setSound(!soundOn));
-if (!document.fullscreenEnabled) $('#fsBtn').hidden = true;
-function toggleFs(){ (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); }
-$('#fsBtn').addEventListener('click', toggleFs);
-
-let toastT;
-function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3500); }
-
-/* ---------- klavye ---------- */
-document.addEventListener('keydown', e => {
-  if (e.target.matches('input')) return;
-  if (/^[1-9]$/.test(e.key)){ e.preventDefault(); if (!e.repeat) teach(+e.key - 1); return; }
-  const k = e.key.toLowerCase();
-  if (k === 'enter'){ e.preventDefault(); learn(); }
-  else if (k === 's') setSound(!soundOn);
-  else if (k === 'f') toggleFs();
-  else if (k === 'h' || k === '?') toggleHelp();
-  else if (k === 'escape'){ $('#help').hidden = true; $('#confirm').hidden = true; }
-});
-
-/* test kancası */
-window.__yz = { star, objects, get starPresent(){ return starPresent; }, get trained(){ return trained; }, largestFace, addStarFace, renderStar, saveStar };
-
-renderStar(); renderObjects(); idleAnswer();
-if (trained) $('#status').textContent = 'Kaydedilen nesneler yüklendi. Bir şey gösterin!';
-init();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-})();
 </script>
 </body>
 </html>

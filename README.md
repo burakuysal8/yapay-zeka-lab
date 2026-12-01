@@ -2,12 +2,14 @@
 
 Anaokulu çocukları için iki küçük yapay zeka oyunu. Tamamen tarayıcıda çalışır, internet gerektirmez, kamera görüntüleri ve çizimler cihazdan hiçbir yere gönderilmez.
 
-- **📷 Göster, Öğret** (`index.html`): Kameraya nesneler gösterilir, bilgisayar örneklerden öğrenir ve sesli olarak tahmin eder. MobileNet v2 + k-en yakın komşu.
+Açılışta `index.html` hangi oyunun açılacağını sorar.
+
+- **📷 Göster, Öğret** (`kamera.html`): Kameraya nesneler gösterilir, bilgisayar örneklerden öğrenir ve sesli olarak tahmin eder. MobileNet v2 + k-en yakın komşu.
 - **✏️ Çiz, Bilsin** (`cizim.html`): Çocuk çizer, bilgisayar 345 nesne arasından Türkçe tahmin eder. Görev modu ve serbest çizim. DoodleNet (Quick, Draw! veriseti).
 
 ## Kullanım
 
-- **Laptop:** `index.html` dosyasını Chrome veya Edge ile açın.
+- **Laptop:** `index.html` dosyasını Chrome veya Edge ile açın, menüden oyunu seçin.
 - **Tablet / telefon:** Yayınlanan adresi açın, tarayıcı menüsünden **Ana ekrana ekle** deyin. İlk açılıştan sonra internetsiz çalışır.
 
 ## Güncelleme
